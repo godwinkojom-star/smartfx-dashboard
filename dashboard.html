@@ -179,6 +179,7 @@
      from deep in Signal History without manually scrolling. */
 
   #section-jump-bar {
+    display: none !important;
     position: sticky;
     top: 56px;
     z-index: 9;
@@ -266,12 +267,48 @@
   .nav-item.active { color: var(--accent); }
   .nav-item.disabled { opacity: 0.35; }
 
+  #bottom-nav { padding-top: 5px; }
+  #bottom-nav .nav-item { min-width: 0; position: relative; padding: 8px 2px 7px; }
+  #bottom-nav .nav-item span { font-size: 9.5px; white-space: nowrap; }
+  .nav-icon-wrap { position: relative; display:flex; align-items:center; justify-content:center; min-height:21px; }
+  .nav-notification-badge { position:absolute; top:-7px; right:-12px; min-width:15px; height:15px; padding:0 4px; border-radius:99px; background:var(--loss); color:#fff; font:700 9px/15px 'JetBrains Mono',monospace; text-align:center; display:none; border:1px solid #080a07; }
+  .nav-notification-badge.visible { display:block; }
+  #more-menu-overlay { position:fixed; inset:0; z-index:30; background:rgba(0,0,0,.58); display:none; align-items:flex-end; }
+  #more-menu-overlay.open { display:flex; }
+  .more-menu-sheet { width:100%; max-width:780px; margin:0 auto; padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px)); background:rgba(7,10,7,.98); border:1px solid var(--border-bright); border-bottom:0; border-radius:18px 18px 0 0; box-shadow:0 -12px 40px rgba(0,0,0,.5); }
+  .more-menu-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; font-family:'Space Grotesk',sans-serif; font-weight:700; }
+  .more-menu-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+  .more-menu-action { min-height:62px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2); color:var(--text); font:600 11px 'Inter',sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; cursor:pointer; }
+  .more-menu-action:active { border-color:var(--accent); color:var(--accent-bright); }
+  .issue-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-bottom:14px; }
+  .issue-summary-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; }
+  .issue-summary-label { font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.07em; }
+  .issue-summary-value { font:700 22px 'Space Grotesk',sans-serif; margin-top:4px; }
+  .issue-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:10px 0 12px; }
+  .issue-filter-row { display:flex; gap:6px; }
+  .issue-filter-btn { border:1px solid var(--border); border-radius:20px; padding:6px 11px; color:var(--text-muted); background:var(--surface-2); font:600 10px 'Inter',sans-serif; }
+  .issue-filter-btn.active { color:var(--accent-bright); border-color:rgba(143,212,0,.5); background:var(--accent-dim); }
+  .issue-card { background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:13px; margin-bottom:9px; }
+  .issue-card.severity-critical { border-color:rgba(255,77,94,.55); }
+  .issue-card.severity-error { border-color:rgba(255,77,94,.3); }
+  .issue-card.severity-warning { border-color:rgba(224,180,0,.35); }
+  .issue-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+  .issue-card-title { font:700 12px 'Space Grotesk',sans-serif; }
+  .issue-chip { font:700 8px 'JetBrains Mono',monospace; text-transform:uppercase; border:1px solid var(--border); border-radius:20px; padding:4px 7px; white-space:nowrap; }
+  .issue-chip.critical,.issue-chip.error { color:var(--loss); border-color:rgba(255,77,94,.35); }
+  .issue-chip.warning { color:var(--expired); border-color:rgba(224,180,0,.35); }
+  .issue-chip.resolved { color:var(--win); border-color:rgba(143,212,0,.35); }
+  .issue-card-message { color:#d6ddd1; font-size:11px; line-height:1.5; margin-top:8px; overflow-wrap:anywhere; }
+  .issue-card-meta { color:var(--text-muted); font:9px 'JetBrains Mono',monospace; margin-top:9px; line-height:1.5; }
+  .issue-resolve-btn { margin-top:10px; border:1px solid rgba(143,212,0,.35); color:var(--accent-bright); background:var(--accent-dim); border-radius:8px; padding:6px 10px; font:600 10px 'Inter',sans-serif; }
+  @media (min-width:600px) { .issue-summary-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+
   /* ---------- LAYOUT ---------- */
 
   main {
     max-width: 780px;
     margin: 0 auto;
-    padding: 20px 16px 90px;
+    padding: 20px 16px calc(112px + env(safe-area-inset-bottom, 0px));
   }
 
   .section-title {
@@ -2931,42 +2968,37 @@
   <button id="signout-btn">Sign Out</button>
 </header>
 
-<nav id="bottom-nav">
-  <button class="nav-item active" id="nav-dashboard" data-nav="dashboard">
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/>
-      <rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>
-    </svg>
-    <span>Dashboard</span>
+<nav id="bottom-nav" aria-label="Main navigation">
+  <button class="nav-item section-jump-btn active" id="nav-dashboard" data-nav="dashboard" data-target="view-overview" aria-label="Overview">
+    <span class="nav-icon-wrap"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span>
+    <span>Overview</span>
   </button>
-  <button class="nav-item" id="nav-chart" data-nav="chart">
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <line x1="5" y1="9" x2="5" y2="17"/>
-      <rect x="3.5" y="11" width="3" height="4" fill="currentColor" stroke="none"/>
-      <line x1="12" y1="5" x2="12" y2="19"/>
-      <rect x="10.5" y="8" width="3" height="8" fill="currentColor" stroke="none"/>
-      <line x1="19" y1="7" x2="19" y2="15"/>
-      <rect x="17.5" y="9" width="3" height="4" fill="currentColor" stroke="none"/>
-    </svg>
-    <span>Chart</span>
+  <button class="nav-item section-jump-btn" id="nav-scanner" data-target="view-scanner" aria-label="Scanner">
+    <span class="nav-icon-wrap"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 7v4l3 2"/></svg></span><span>Scanner</span>
   </button>
-  <button class="nav-item" id="nav-settings" data-nav="settings">
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="3"/>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-    </svg>
-    <span>Settings</span>
+  <button class="nav-item section-jump-btn" id="nav-activity" data-target="view-activity" aria-label="Activity">
+    <span class="nav-icon-wrap"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span>Activity</span>
+  </button>
+  <button class="nav-item section-jump-btn" id="nav-issues" data-target="view-issues" aria-label="Issues and notifications">
+    <span class="nav-icon-wrap"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/></svg><b id="issues-nav-badge" class="nav-notification-badge">0</b></span><span>Issues</span>
+  </button>
+  <button class="nav-item" id="nav-more" type="button" aria-label="More sections">
+    <span class="nav-icon-wrap"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span><span>More</span>
   </button>
 </nav>
 
-<nav id="section-jump-bar">
-  <button class="section-jump-btn active" data-target="view-overview">Overview</button>
-  <button class="section-jump-btn" data-target="view-scanner">Scanner</button>
-  <button class="section-jump-btn" data-target="view-activity">Activity</button>
-  <button class="section-jump-btn" data-target="view-history">History</button>
-  <button class="section-jump-btn" data-target="view-autobot">AutoBot</button>
-  <button class="section-jump-btn" data-target="view-tp-tracker">TP Tracker</button>
-</nav>
+<div id="more-menu-overlay" aria-hidden="true">
+  <div class="more-menu-sheet" role="dialog" aria-label="More dashboard sections">
+    <div class="more-menu-head"><span>More sections</span><button type="button" id="more-menu-close" class="settings-signout">Close</button></div>
+    <div class="more-menu-grid">
+      <button class="more-menu-action section-jump-btn" data-target="view-history"><span>◷</span>History</button>
+      <button class="more-menu-action section-jump-btn" data-target="view-tp-tracker"><span>◎</span>TP Tracker</button>
+      <button class="more-menu-action section-jump-btn" data-target="view-autobot"><span>⌘</span>AutoBot</button>
+      <button class="more-menu-action" id="nav-chart"><span>⌁</span>Chart</button>
+      <button class="more-menu-action" id="nav-settings"><span>⚙</span>Settings</button>
+    </div>
+  </div>
+</div>
 
 <main>
 
@@ -3227,6 +3259,27 @@
     <div id="activity-subtab-bot" class="hidden" aria-hidden="true"></div>
     </div>
 
+  <div class="dash-view" id="view-issues">
+    <div class="section-title" style="margin-top:0;">System Issues & Notifications</div>
+    <div class="settings-footnote" style="margin-bottom:12px;">Operational alerts across Engine A (V2), Gold Engine B (V3), market data, database, Telegram, backend services and this dashboard. A missing trade setup is not an error.</div>
+    <div class="issue-summary-grid">
+      <div class="issue-summary-card"><div class="issue-summary-label">Open issues</div><div class="issue-summary-value" id="issues-open-count">—</div></div>
+      <div class="issue-summary-card"><div class="issue-summary-label">Critical</div><div class="issue-summary-value" id="issues-critical-count" style="color:var(--loss)">—</div></div>
+      <div class="issue-summary-card"><div class="issue-summary-label">Engine A · V2</div><div class="issue-summary-value" id="issues-v2-count">—</div></div>
+      <div class="issue-summary-card"><div class="issue-summary-label">Gold · V3</div><div class="issue-summary-value" id="issues-v3-count">—</div></div>
+      <div class="issue-summary-card"><div class="issue-summary-label">Backend heartbeat</div><div class="issue-summary-value" id="issues-backend-status" style="font-size:16px;">Checking…</div></div>
+    </div>
+    <div class="issue-toolbar">
+      <div class="issue-filter-row">
+        <button class="issue-filter-btn active" data-issue-filter="OPEN">Open</button>
+        <button class="issue-filter-btn" data-issue-filter="ALL">All</button>
+        <button class="issue-filter-btn" data-issue-filter="RESOLVED">Resolved</button>
+      </div>
+      <button type="button" id="issues-refresh-btn" class="settings-signout">Refresh</button>
+    </div>
+    <div id="issues-feed-container"><div class="loading-state">Loading system health…</div></div>
+  </div>
+
   <div class="dash-view" id="view-history">
     <!-- Gold paper-trade archive is independent from the main Signal History. -->
     <details class="history-drawer" id="history-drawer">
@@ -3299,14 +3352,14 @@
   </div>
   <div class="dash-view" id="view-tp-tracker">
     <div class="section-title" style="margin-top:0;">Gold Reversal Scalper · TP Tracker</div>
-    <div class="settings-footnote" style="margin-bottom:12px;">Actual Gold paper-trade ledger only. “Reached” records price reaching a milestone; “secured” means the corresponding protective stop was later available as the final exit floor. TP1 has no stop movement.</div>
+    <div class="settings-footnote" style="margin-bottom:12px;">Actual Gold paper-trade ledger only. TP1 closes 25% at +1R without an automatic breakeven move. The remaining 75% stays open toward TP5, with the stop trailing only behind confirmed 1-minute swing structure plus an ATR buffer.</div>
     <div id="gold-tp-tracker-summary" class="cmd-metrics" style="margin-bottom:14px;"></div>
     <div id="gold-tp-tracker-targets" style="display:grid;gap:9px;"></div>
     <div class="section-title" style="margin-top:20px;">Gold trade-by-trade results</div>
     <div id="gold-tp-tracker-trades"></div>
   </div>
 
-  <div class="app-version">SmartFX Dashboard v2.7.4</div>
+  <div class="app-version">SmartFX Dashboard v2.8.0</div>
 
   <div class="dash-view" id="view-autobot">
     <div class="section-title" style="margin-top:0;">AutoBot Control Center</div>
@@ -3764,6 +3817,28 @@
   } catch (e) {
     console.error("Supabase init error", e);
   }
+  const _dashboardIssueKeys = new Set();
+  async function logDashboardClientIssue(title, message, details = {}) {
+    if (!supabaseClient) return;
+    const key = String(title + "|" + message).slice(0, 900);
+    if (_dashboardIssueKeys.has(key)) return;
+    _dashboardIssueKeys.add(key);
+    try {
+      await supabaseClient.from("system_issues").insert({
+        issue_key: "dashboard-ui-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+        component: "Dashboard UI", strategy_version: null, severity: "error", status: "OPEN",
+        title: String(title).slice(0, 180), message: String(message).slice(0, 2500), details
+      });
+    } catch (_) { /* Client-side telemetry must never interrupt the dashboard. */ }
+  }
+  window.addEventListener("error", (event) => {
+    if (event && event.message) logDashboardClientIssue("Dashboard JavaScript error", event.message, { file: event.filename || null, line: event.lineno || null, column: event.colno || null });
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    const reason = event && event.reason;
+    logDashboardClientIssue("Dashboard async error", reason && reason.message ? reason.message : String(reason || "Unhandled promise rejection"));
+  });
+
   let historyStrategyFilter = "ALL";
   async function setStrategyEnabled(version, enabled) {
     const col = version === "V3" ? "strategy_v3_enabled" : "strategy_v2_enabled";
@@ -3857,7 +3932,7 @@
   async function fetchGoldPaperTrades() {
     const { data, error } = await supabaseClient
       .from("gold_paper_trades")
-      .select("trade_id,signal_number,pair,direction,entry_time,entry_price,stop_loss,active_stop_loss,take_profit,breakeven_activated,profit_lock_r,take_profit_r,status,current_price,unrealized_pnl,current_rr,max_favorable_r,reached_milestones,hold_bars,exit_time,exit_price,exit_reason,result,pnl,realized_rr,initial_balance,balance_after")
+      .select("trade_id,signal_number,pair,direction,entry_time,entry_price,stop_loss,active_stop_loss,take_profit,breakeven_activated,profit_lock_r,take_profit_r,status,current_price,unrealized_pnl,current_rr,max_favorable_r,reached_milestones,hold_bars,exit_time,exit_price,exit_reason,result,pnl,realized_rr,initial_balance,balance_after,remaining_quantity,partial_realized_pnl,tp1_closed,tp1_partial_quantity,tp1_partial_price,trailing_stop_activated,last_trailing_swing,exit_method,remaining_quantity_at_exit")
       .order("signal_number", { ascending: false })
       .limit(1000);
     if (error) {
@@ -3886,24 +3961,24 @@
     const milestones = [1,2,3,4,5];
     const n = closed.length;
     const reached = m => rows.filter(t => (t.reached_milestones || []).map(Number).includes(m) || Number(t.max_favorable_r || 0) >= m).length;
-    const secured = m => m === 1 ? 0 : closed.filter(t => (t.reached_milestones || []).map(Number).includes(m) && Number(t.realized_rr || 0) >= m-1-0.00001).length;
-    const reversalsBefore = m => closed.filter(t => String(t.exit_reason || "").toUpperCase() === "REVERSAL" && Number(t.max_favorable_r || 0) >= m-1 && Number(t.max_favorable_r || 0) < m).length;
-    const avg = n ? closed.reduce((s,t)=>s+Number(t.realized_rr || 0),0)/n : null;
+    const avg = n ? closed.reduce((sum,t)=>sum+Number(t.realized_rr || 0),0)/n : null;
     const reachedCounts = milestones.map(m=>({m,count:reached(m)}));
     const most = [...reachedCounts].sort((a,b)=>b.count-a.count)[0];
     const targetPerformance = milestones.map(m => {
       const cohort = closed.filter(t => (t.reached_milestones || []).map(Number).includes(m) || Number(t.max_favorable_r || 0) >= m);
-      return {m, count:cohort.length, avg:cohort.length ? cohort.reduce((sum,t)=>sum+Number(t.realized_rr || 0),0)/cohort.length : null};
-    }).filter(x => x.avg !== null);
-    const best = targetPerformance.length ? [...targetPerformance].sort((a,b)=>b.avg-a.avg)[0] : null;
+      return {m,count:cohort.length,avg:cohort.length?cohort.reduce((sum,t)=>sum+Number(t.realized_rr||0),0)/cohort.length:null};
+    }).filter(x=>x.avg!==null);
+    const best=targetPerformance.length?[...targetPerformance].sort((a,b)=>b.avg-a.avg)[0]:null;
+    const tp1Count=rows.filter(t=>t.tp1_closed===true).length;
+    const trailCount=rows.filter(t=>t.trailing_stop_activated===true).length;
     const targetHost=document.getElementById("gold-tp-tracker-targets");
     const summary=document.getElementById("gold-tp-tracker-summary");
     const tradeHost=document.getElementById("gold-tp-tracker-trades");
-    if (!targetHost || !summary || !tradeHost) return;
+    if(!targetHost||!summary||!tradeHost)return;
     const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    summary.innerHTML = `<div class="cmd-metric"><div class="cmd-metric-val">${rows.length}</div><div class="cmd-metric-lbl">Trades</div></div><div class="cmd-metric"><div class="cmd-metric-val">${n}</div><div class="cmd-metric-lbl">Closed</div></div><div class="cmd-metric"><div class="cmd-metric-val">${avg===null?"—":avg.toFixed(2)+"R"}</div><div class="cmd-metric-lbl">Average final R</div></div><div class="cmd-metric"><div class="cmd-metric-val">${most&&most.count?"TP"+most.m:"—"}</div><div class="cmd-metric-lbl">Most reached</div></div><div class="cmd-metric"><div class="cmd-metric-val">${best?"TP"+best.m:"—"}</div><div class="cmd-metric-lbl">Best cohort avg ${best?best.avg.toFixed(2)+"R":""}</div></div>`;
-    targetHost.innerHTML=milestones.map(m=>{const r=reached(m), s=secured(m), pct=rows.length?r/rows.length*100:0; return `<div style="padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong>TP${m} · +${m}R</strong><span>${r}/${rows.length} reached (${pct.toFixed(1)}%)</span></div><div style="height:6px;background:var(--border);border-radius:8px;margin:8px 0;overflow:hidden;"><div style="height:100%;width:${Math.min(100,pct)}%;background:var(--accent-bright);"></div></div><div style="font-size:12px;color:var(--text-muted);">${m===1?"No stop movement at TP1":`${s} ultimately exited at or above the +${m-1}R protected floor`} · ${m<5?reversalsBefore(m+1)+" reversals after reaching this level but before the next target":"TP5 closes the full position"}</div></div>`;}).join("");
-    tradeHost.innerHTML = rows.length ? `<div style="display:grid;gap:8px;">${rows.map(t=>{const ms=(t.reached_milestones||[]).map(x=>"TP"+x).join(" · ")||"—";const isOpen=String(t.status||"").toUpperCase()==="OPEN";return `<div style="padding:11px;border:1px solid var(--border);border-radius:10px;"><div style="display:flex;justify-content:space-between;gap:8px;"><strong>#${esc(t.signal_number)} ${esc(t.direction)}</strong><strong>${isOpen?"OPEN":Number(t.realized_rr||0).toFixed(2)+"R"}</strong></div><div style="font-size:12px;color:var(--text-muted);margin-top:5px;">Reached: ${esc(ms)} · Best: ${Number(t.max_favorable_r||0).toFixed(2)}R · Exit: ${esc(t.exit_reason||"—")}</div></div>`;}).join("")}</div>` : `<div class="empty-state">No Gold paper-trade records are available yet.</div>`;
+    summary.innerHTML=`<div class="cmd-metric"><div class="cmd-metric-val">${rows.length}</div><div class="cmd-metric-lbl">Trades</div></div><div class="cmd-metric"><div class="cmd-metric-val">${n}</div><div class="cmd-metric-lbl">Closed</div></div><div class="cmd-metric"><div class="cmd-metric-val">${avg===null?"—":avg.toFixed(2)+"R"}</div><div class="cmd-metric-lbl">Average final R</div></div><div class="cmd-metric"><div class="cmd-metric-val">${tp1Count}</div><div class="cmd-metric-lbl">TP1 partials</div></div><div class="cmd-metric"><div class="cmd-metric-val">${trailCount}</div><div class="cmd-metric-lbl">Structure trails</div></div><div class="cmd-metric"><div class="cmd-metric-val">${most&&most.count?"TP"+most.m:"—"}</div><div class="cmd-metric-lbl">Most reached</div></div>`;
+    targetHost.innerHTML=milestones.map(m=>{const r=reached(m),pct=rows.length?r/rows.length*100:0;const cohort=closed.filter(t=>(t.reached_milestones||[]).map(Number).includes(m)||Number(t.max_favorable_r||0)>=m);const cohortAvg=cohort.length?cohort.reduce((sum,t)=>sum+Number(t.realized_rr||0),0)/cohort.length:null;return `<div style="padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong>TP${m} · +${m}R</strong><span>${r}/${rows.length} reached (${pct.toFixed(1)}%)</span></div><div style="height:6px;background:var(--border);border-radius:8px;margin:8px 0;overflow:hidden;"><div style="height:100%;width:${Math.min(100,pct)}%;background:var(--accent-bright);"></div></div><div style="font-size:12px;color:var(--text-muted);">${cohort.length} closed trades in this reached-target group · average final result ${cohortAvg===null?"—":cohortAvg.toFixed(2)+"R"}</div></div>`;}).join("");
+    tradeHost.innerHTML=rows.length?`<div style="display:grid;gap:8px;">${rows.map(t=>{const ms=(t.reached_milestones||[]).map(x=>"TP"+x).join(" · ")||"—";const isOpen=String(t.status||"").toUpperCase()==="OPEN";const partial=t.tp1_closed?`TP1 partial ${Number(t.tp1_partial_quantity||0).toFixed(4)} · P/L ${Number(t.partial_realized_pnl||0).toFixed(2)}`:"TP1 not reached";const trail=t.trailing_stop_activated?`Structure stop active · swing ${esc(t.last_trailing_swing)}`:"Structure trail not active";return `<div style="padding:11px;border:1px solid var(--border);border-radius:10px;"><div style="display:flex;justify-content:space-between;gap:8px;"><strong>#${esc(t.signal_number)} ${esc(t.direction)}</strong><strong>${isOpen?"OPEN":Number(t.realized_rr||0).toFixed(2)+"R"}</strong></div><div style="font-size:12px;color:var(--text-muted);margin-top:5px;">Reached: ${esc(ms)} · Best: ${Number(t.max_favorable_r||0).toFixed(2)}R · Exit: ${esc(t.exit_reason||"—")}</div><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${esc(partial)} · ${trail}</div></div>`;}).join("")}</div>`:`<div class="empty-state">No Gold paper-trade records are available yet.</div>`;
   }
 
   function getGoldPaperStats() {
@@ -3990,7 +4065,7 @@
           ${open ? `<span>Now ${esc(t.current_price)}</span>` : `<span>Exit ${esc(t.exit_price)}</span>`}
           <span>${esc(pnlText)}</span><span>${rr.toFixed(2)}R realized/current</span><span>Best ${best.toFixed(2)}R</span>
         </div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">${esc(open ? (t.breakeven_activated ? "1R profit-lock active" : "Original stop active") : `Closed ${closedAt || "—"} · ${t.exit_reason || "—"}`)} · Opened ${esc(openedAt)} · Milestones: ${esc(milestones)} · ${esc(t.hold_bars)} completed 1m bars</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">${esc(open ? (t.trailing_stop_activated ? "Confirmed swing trailing active" : (t.tp1_closed ? "TP1 partial closed · waiting for confirmed swing" : "Original stop active")) : `Closed ${closedAt || "—"} · ${t.exit_reason || "—"}`)} · TP1 partial P/L ${Number(t.partial_realized_pnl || 0).toFixed(2)} · Remaining qty ${Number(t.remaining_quantity ?? t.remaining_quantity_at_exit ?? 0).toFixed(4)} · Opened ${esc(openedAt)} · Milestones: ${esc(milestones)} · ${esc(t.hold_bars)} completed 1m bars</div>
       </div>`;
     }).join("")}</div>${rows.length > 30 ? `<div class="scanner-diag-sub" style="margin-top:8px;">Showing the latest 30 of ${rows.length} trades. Milestone statistics above use all loaded trades.</div>` : ""}`;
   }
@@ -4242,17 +4317,27 @@
       const statusRaw = String(row.status || "WATCHING").toLowerCase();
       const statusLabelMap = {
         signal: "SIGNAL",
+        signal_generated: "SIGNAL GENERATED",
         setup_ready: "SETUP READY",
+        setup_detected: "SETUP DETECTED",
         watching: "WATCHING",
         no_setup: "NO SETUP",
+        no_signal: "NO SIGNAL",
         waiting_data: "WAITING FOR DATA",
+        waiting_for_candle: "WAITING FOR CANDLE",
+        no_new_candle: "NO NEW CANDLE",
+        stale_data: "STALE DATA",
+        data_unavailable: "DATA UNAVAILABLE",
+        market_closed: "MARKET CLOSED",
+        waiting_confirmation: "WAITING CONFIRMATION",
+        trade_active: "TRADE ACTIVE",
         scanning: "SCANNING",
         error: "SCAN ERROR",
       };
       const statusLabel = statusLabelMap[statusRaw] || String(row.status || "WATCHING").replace(/_/g, " ");
-      const dir = String(row.direction || row.trend || "").toUpperCase();
-      const dirClass = dir === "BUY" ? "buy" : dir === "SELL" ? "sell" : "";
       const isGold = strategyVersion === "V3";
+      const dir = String(isGold ? (row.trend || row.direction || "") : (row.direction || row.trend || "")).toUpperCase();
+      const dirClass = dir === "BUY" ? "buy" : dir === "SELL" ? "sell" : "";
       // Gold's progress is the proportion of real strategy gates reached,
       // never a win-probability/confidence score. V2 keeps its confidence UI.
       const metric = isGold
@@ -4263,12 +4348,15 @@
           <div class="scanner-conf-fill" style="width:${metric}%"></div>
         </div>`;
       const stage = String(row.scan_stage || "");
-      const safeStage = stage.replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]));
+      const reason = String(row.scan_reason || "");
+      const safeText = value => value.replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]));
+      const safeStage = safeText(stage); const safeReason = safeText(reason.replace(/_/g, " "));
       const mkt = (row.market_type || (String(row.pair).includes("/") ? "forex" : "crypto")).toLowerCase();
-      const timeframe = isGold ? "1M ENTRY · 5M CONFIRM" : "15M";
-      const subline = isGold
-        ? `<span class="scanner-stage" title="${timeframe} · ${safeStage || "Waiting for Gold scan"}">${timeframe} · ${safeStage || "Waiting for Gold scan"}</span>`
-        : `${timeframe} · ${dir || "—"}`;
+      const timeframe = isGold ? "1M ENTRY · 5M CONFIRM · 15M BIAS" : "15M";
+      const scanDetails = row.scan_details && typeof row.scan_details === "object" ? row.scan_details : {};
+      const htf = scanDetails.higher_timeframe && typeof scanDetails.higher_timeframe === "object" ? scanDetails.higher_timeframe : {};
+      const htfLine = isGold && htf.bias ? ` · 15M ${safeText(String(htf.bias))} · ADX ${Number(htf.adx || 0).toFixed(1)}${htf.adx_rising ? " ↑" : ""} · +DI ${Number(htf.plus_di || 0).toFixed(1)} / −DI ${Number(htf.minus_di || 0).toFixed(1)}` : "";
+      const subline = `<span class="scanner-stage" title="${timeframe} · ${safeStage || "Scanning"} · ${safeReason}">${timeframe} · ${safeStage || (isGold ? "Waiting for Gold scan" : "Scanning market")}${htfLine}${safeReason ? ` · ${safeReason}` : ""}</span>`;
 
       return `
         <div class="scanner-row scanner-card${isGold ? " scanner-gold-card" : ""}">
@@ -4504,6 +4592,73 @@
     feedHasMoreDb = feedData.length >= FEED_FETCH_SIZE;
     renderFeedList();
   }
+
+  // ---------- SYSTEM ISSUES / NOTIFICATIONS ----------
+  let issueRows = [];
+  let issueFilter = "OPEN";
+  function issueEsc(value) { return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+  function renderIssues() {
+    const open = issueRows.filter(r => String(r.status || "OPEN").toUpperCase() === "OPEN");
+    const critical = open.filter(r => String(r.severity || "").toLowerCase() === "critical");
+    const v2 = open.filter(r => String(r.strategy_version || "").toUpperCase() === "V2");
+    const v3 = open.filter(r => String(r.strategy_version || "").toUpperCase() === "V3");
+    const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = String(value); };
+    setText("issues-open-count", open.length); setText("issues-critical-count", critical.length);
+    setText("issues-v2-count", v2.length); setText("issues-v3-count", v3.length);
+    const badge = document.getElementById("issues-nav-badge");
+    if (badge) { badge.textContent = open.length > 99 ? "99+" : String(open.length); badge.classList.toggle("visible", open.length > 0); }
+    const visible = issueRows.filter(r => issueFilter === "ALL" || String(r.status || "OPEN").toUpperCase() === issueFilter);
+    const container = document.getElementById("issues-feed-container");
+    if (!container) return;
+    if (!visible.length) { container.innerHTML = `<div class="empty-state">${issueFilter === "OPEN" ? "No open system issues. SmartFS has no recorded active faults." : "No issues in this view."}</div>`; return; }
+    container.innerHTML = visible.map(row => {
+      const severity = String(row.severity || "warning").toLowerCase();
+      const status = String(row.status || "OPEN").toUpperCase();
+      const strategy = row.strategy_version ? `Engine ${row.strategy_version === "V2" ? "A · V2" : "B · V3"}` : "Shared system";
+      const when = row.last_seen ? new Date(row.last_seen).toLocaleString() : "Time unavailable";
+      const count = Number(row.occurrence_count || 1);
+      return `<article class="issue-card severity-${issueEsc(severity)}">
+        <div class="issue-card-head"><div class="issue-card-title">${issueEsc(row.title || "System issue")}</div><span class="issue-chip ${issueEsc(status === "RESOLVED" ? "resolved" : severity)}">${issueEsc(status === "RESOLVED" ? "RESOLVED" : severity)}</span></div>
+        <div class="issue-card-message">${issueEsc(row.message || "No details supplied")}</div>
+        <div class="issue-card-meta">${issueEsc(row.component || "System")} · ${issueEsc(strategy)} · ${count} occurrence${count === 1 ? "" : "s"}<br>Last seen ${issueEsc(when)}</div>
+        ${status === "OPEN" ? `<button class="issue-resolve-btn" data-resolve-issue="${issueEsc(row.id)}">Mark resolved</button>` : `<div class="issue-card-meta">Resolved ${row.resolved_at ? issueEsc(new Date(row.resolved_at).toLocaleString()) : ""}</div>`}
+      </article>`;
+    }).join("");
+  }
+  async function refreshIssues() {
+    const container = document.getElementById("issues-feed-container");
+    if (!supabaseClient) { if (container) container.innerHTML = `<div class="loading-state">Issue feed unavailable: dashboard database client is not initialized.</div>`; return; }
+    const { data, error } = await supabaseClient.from("system_issues").select("*").order("last_seen", { ascending: false }).limit(150);
+    if (error) {
+      if (container) container.innerHTML = `<div class="loading-state">System issue feed unavailable. Apply the backend update and confirm authenticated read access to system_issues.</div>`;
+      const badge = document.getElementById("issues-nav-badge"); if (badge) badge.classList.remove("visible");
+      return;
+    }
+    issueRows = data || []; renderIssues();
+    const { data: bot, error: botError } = await supabaseClient.from("bot_status").select("last_scan_at").eq("id", 1).maybeSingle();
+    const healthEl = document.getElementById("issues-backend-status");
+    if (healthEl) {
+      if (botError || !bot || !bot.last_scan_at) healthEl.textContent = "Unknown";
+      else {
+        const age = (Date.now() - new Date(bot.last_scan_at).getTime()) / 1000;
+        healthEl.textContent = age < 120 ? "Online" : age < 600 ? "Delayed" : "Offline";
+        healthEl.style.color = age < 120 ? "var(--win)" : age < 600 ? "var(--expired)" : "var(--loss)";
+      }
+    }
+  }
+  document.querySelectorAll("[data-issue-filter]").forEach(btn => btn.addEventListener("click", () => {
+    issueFilter = btn.dataset.issueFilter || "OPEN";
+    document.querySelectorAll("[data-issue-filter]").forEach(b => b.classList.toggle("active", b === btn));
+    renderIssues();
+  }));
+  document.getElementById("issues-refresh-btn")?.addEventListener("click", refreshIssues);
+  document.getElementById("issues-feed-container")?.addEventListener("click", async (event) => {
+    const btn = event.target.closest("[data-resolve-issue]"); if (!btn) return;
+    btn.disabled = true; btn.textContent = "Saving…";
+    const { error } = await supabaseClient.from("system_issues").update({ status: "RESOLVED", resolved_at: new Date().toISOString() }).eq("id", btn.dataset.resolveIssue).eq("status", "OPEN");
+    if (error) { btn.disabled = false; btn.textContent = "Could not resolve"; return; }
+    await refreshIssues();
+  });
 
   // ---------- PORTFOLIO TRACKER ----------
   // Entirely manual (direct balance edit + a self-managed open trades
@@ -6837,7 +6992,7 @@
     document.body.style.top = `-${scrollYBeforeModal}px`;
 
     modal.classList.add("open");
-    document.getElementById("nav-dashboard").classList.remove("active");
+    document.querySelectorAll("#bottom-nav .nav-item").forEach(b => b.classList.remove("active"));
     document.getElementById("nav-chart").classList.add("active");
 
     if (opts.hideStratViz || signal) {
@@ -6884,6 +7039,7 @@
     document.body.style.top = "";
     window.scrollTo(0, scrollYBeforeModal);
     document.getElementById("nav-chart").classList.remove("active");
+    document.querySelectorAll("#bottom-nav .nav-item").forEach(b => b.classList.remove("active"));
     document.getElementById("nav-dashboard").classList.add("active");
   }
 
@@ -6915,14 +7071,14 @@
     if (el) el.addEventListener("click", fn);
   };
   _bindClick("nav-chart", () => {
-    try { openTradingViewModal(null, { hideStratViz: false }); }
+    try { closeMoreMenu(); openTradingViewModal(null, { hideStratViz: false }); }
     catch (e) { console.error(e); }
   });
   try { wireStratVizButtons(); } catch (e) { console.error(e); }
   setTimeout(() => { try { wireStratVizButtons(); } catch (e) {} }, 400);
 
   _bindClick("nav-settings", () => {
-    try { openSettingsModal(); }
+    try { closeMoreMenu(); openSettingsModal(); }
     catch (e) { console.error(e); }
   });
   _bindClick("tv-close-btn", () => {
@@ -7446,34 +7602,30 @@
 
   document.getElementById("detail-close-btn").addEventListener("click", closeDetailModal);
 
-  // ---------- SECTION JUMP BAR (exclusive views, not scroll-to) ----------
-  document.querySelectorAll(".section-jump-btn").forEach(btn => {
+  // ---------- BOTTOM NAVIGATION / EXCLUSIVE VIEWS ----------
+  const moreOverlay = document.getElementById("more-menu-overlay");
+  const closeMoreMenu = () => { if (moreOverlay) { moreOverlay.classList.remove("open"); moreOverlay.setAttribute("aria-hidden", "true"); } };
+  document.getElementById("nav-more")?.addEventListener("click", () => { if (moreOverlay) { moreOverlay.classList.add("open"); moreOverlay.setAttribute("aria-hidden", "false"); } });
+  document.getElementById("more-menu-close")?.addEventListener("click", closeMoreMenu);
+  moreOverlay?.addEventListener("click", (event) => { if (event.target === moreOverlay) closeMoreMenu(); });
+  document.querySelectorAll(".section-jump-btn[data-target]").forEach(btn => {
     btn.addEventListener("click", () => {
-      const targetId = btn.dataset.target;
-      const target = document.getElementById(targetId);
-      if (!target) {
-        console.error("Section jump target missing:", targetId);
-        return;
-      }
-
+      const targetId = btn.dataset.target; const target = document.getElementById(targetId);
+      if (!target) { console.error("Section target missing:", targetId); return; }
       document.querySelectorAll(".section-jump-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#bottom-nav .nav-item").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-
-      document.querySelectorAll(".dash-view").forEach(v => v.classList.remove("active"));
-      target.classList.add("active");
-
+      if (btn.classList.contains("nav-item")) btn.classList.add("active");
+      else document.getElementById("nav-more")?.classList.add("active");
+      document.querySelectorAll(".dash-view").forEach(v => v.classList.remove("active")); target.classList.add("active");
       const periodBar = document.getElementById("global-period-bar");
-      if (periodBar) {
-        const showPeriod = targetId === "view-overview" || targetId === "view-history";
-        periodBar.style.display = showPeriod ? "" : "none";
-      }
-
+      if (periodBar) periodBar.style.display = (targetId === "view-overview" || targetId === "view-history") ? "" : "none";
       if (targetId === "view-tp-tracker" && typeof renderGoldTPTracker === "function") renderGoldTPTracker();
-      if (targetId === "view-autobot" && typeof renderAutobotControlCenter === "function") {
-        renderAutobotControlCenter();
-      }
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (targetId === "view-autobot" && typeof renderAutobotControlCenter === "function") renderAutobotControlCenter();
+      if (targetId === "view-issues") refreshIssues();
+      if (targetId === "view-scanner") refreshScanner();
+      if (targetId === "view-activity") refreshActivityFeed();
+      closeMoreMenu(); window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
 
@@ -7508,6 +7660,8 @@
           }
         } else if (kind === "bot") {
           await refreshBotStatus();
+        } else if (kind === "issues") {
+          await refreshIssues();
         }
       } catch (err) {
         console.warn("Live dashboard refresh failed:", err);
@@ -7540,7 +7694,9 @@
       .on("postgres_changes", { event: "*", schema: "public", table: "strategy_scan_log" },
         () => scheduleDashboardRefresh("activity"))
       .on("postgres_changes", { event: "*", schema: "public", table: "pair_scan_status" },
-        () => scheduleDashboardRefresh("scanner"));
+        () => scheduleDashboardRefresh("scanner"))
+      .on("postgres_changes", { event: "*", schema: "public", table: "system_issues" },
+        () => scheduleDashboardRefresh("issues"));
 
     dashboardRealtimeChannel = channel;
     const status = await channel.subscribe();
@@ -7575,6 +7731,8 @@
 
     refreshActivityFeed();
     setInterval(refreshActivityFeed, 30000);
+    refreshIssues();
+    setInterval(refreshIssues, 45000);
     setInterval(fetchGoldPaperTrades, 30000);
 
 
